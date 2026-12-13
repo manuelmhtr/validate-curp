@@ -47,7 +47,7 @@ Add the script to your project:
 The library only exposes a single function (`.validateCurp`).
 
 
-### .validateCurp(curp)
+### .validateCurp(curp, [options])
 
 
 Checks whether a string is a valid CURP and returns validation details.
@@ -59,6 +59,12 @@ Checks whether a string is a valid CURP and returns validation details.
 | --------- | ---- | ----------- |
 |`curp`|String|The CURP to be validated.|
 |`options`|Object| Settings (Optional).|
+
+**Options**
+
+| Option | Type | Default | Description |
+| ------ | ---- | ------- | ----------- |
+|`allowForbiddenWords`|Boolean|`false`|When `true`, the `FORBIDDEN_WORD` check is skipped. Useful for CURPs issued before that rule existed. All other validations still apply.|
 
 **Response**
 

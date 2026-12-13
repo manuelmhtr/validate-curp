@@ -39,7 +39,7 @@ const hasForbiddenWords = (curp) => {
   return forbiddenWords.includes(prefix);
 };
 
-const validate = (curp) => {
+const validate = (curp, { allowForbiddenWords = false } = {}) => {
   const errors = [];
   const hasValidFormat = CURP_REGEXP.test(curp);
   const hasValidDate = hasValidFormat ? validateDate(curp) : true;
@@ -49,7 +49,7 @@ const validate = (curp) => {
   if (!hasValidDate) errors.push(INVALID_DATE_ERROR);
   if (!hasValidState) errors.push(INVALID_STATE_ERROR);
   if (!hasValidDigit) errors.push(INVALID_CHECK_DIGIT_ERROR);
-  if (hasForbiddenWords(curp)) errors.push(FORBIDDEN_WORD_ERROR);
+  if (!allowForbiddenWords && hasForbiddenWords(curp)) errors.push(FORBIDDEN_WORD_ERROR);
   return errors;
 };
 
@@ -64,9 +64,9 @@ const getInvalidResponse = (errors) => ({
   errors,
 });
 
-module.exports = (input) => {
+module.exports = (input, options) => {
   const curp = parseInput(input);
-  const errors = validate(curp);
+  const errors = validate(curp, options);
   const isValid = errors.length === 0;
 
   return isValid ? getValidResponse(curp) : getInvalidResponse(errors);

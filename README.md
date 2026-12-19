@@ -8,6 +8,8 @@
 
 Validate Mexican [CURPs](https://es.wikipedia.org/wiki/Clave_%C3%9Anica_de_Registro_de_Poblaci%C3%B3n) (_Clave Única de Registro de Población_) in Node.js and the browser, and find out exactly why one is invalid.
 
+**[Try it in your browser →](https://manuelmhtr.github.io/validate-curp/)**
+
 ```js
 const validateCurp = require('validate-curp');
 
@@ -162,8 +164,10 @@ This library checks that a CURP **is well formed and internally consistent**. It
 pnpm install
 pnpm test    # run the tests
 pnpm lint    # run ESLint
-pnpm build   # build dist/index.js for the browser
+pnpm build   # build dist/index.js and the demo's copy in docs/
 ```
+
+The [online demo](https://manuelmhtr.github.io/validate-curp/) is the static page in [`docs/`](docs/index.html). After `pnpm build`, open it by serving that folder, for example with `npx serve docs`.
 
 ## Used by
 

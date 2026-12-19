@@ -1,6 +1,10 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+### Added
+- An [online demo](https://manuelmhtr.github.io/validate-curp/) in `docs/` to validate CURPs and try the options in the browser. `pnpm build` also writes the copy of the library it uses (`docs/validate-curp.js`). The npm package is unchanged.
+
 ## [1.1.0] - 2026-12-18
 ### Added
 - Option to allow forbidden words (`allowForbiddenWords`), by [Angel Guerra Acosta](https://github.com/Aacosta-d)

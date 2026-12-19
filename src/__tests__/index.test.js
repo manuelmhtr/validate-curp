@@ -1,4 +1,12 @@
 const validateCurp = require('../index');
+const getCheckDigit = require('../getCheckDigit');
+const validStates = require('../validStates');
+const forbiddenWords = require('../forbiddenWords.json');
+
+// Appends the right check digit to the first 17 characters of a CURP.
+const withCheckDigit = (base) => base + getCheckDigit(`${base}0`);
+
+const invalid = (...errors) => ({ curp: null, isValid: false, errors });
 
 describe('.validateCurp', () => {
   describe('when CURP is valid', () => {
@@ -219,6 +227,124 @@ describe('.validateCurp', () => {
         isValid: false,
         errors: ['INVALID_DATE', 'INVALID_CHECK_DIGIT', 'FORBIDDEN_WORD'],
       });
+    });
+  });
+
+  describe('format rules', () => {
+    it.each([
+      ['an empty string', ''],
+      ['only separators', ' - . / '],
+      ['17 characters', 'MOTR930411HJCRMN0'],
+      ['19 characters', 'MOTR930411HJCRMN033'],
+      ['a consonant as the 2nd character', 'MBTR930411HJCRMN01'],
+      ['a digit in the initials', 'M0TR930411HJCRMN08'],
+      ['a sex other than H or M', 'MOTR930411XJCRMN07'],
+      ['a vowel where an inner consonant is expected', 'MOTR930411HJCAMN03'],
+      ['a letter as the last character', 'MOTR930411HJCRMN0A'],
+      ['non-ASCII look-alike letters', 'ＭOTR930411HJCRMN03'],
+    ])('returns INVALID_FORMAT for %s', (_, curp) => {
+      expect(validateCurp(curp)).toEqual(invalid('INVALID_FORMAT'));
+    });
+
+    it.each([
+      ['sex M', 'MOTR930411MJCRMN03'],
+      ['X as the 2nd character (no inner vowel)', 'MXTR930411HJCRMN00'],
+      ['X in the inner consonants (no consonant available)', 'MOTR930411HJCXXX02'],
+    ])('returns valid for %s', (_, curp) => {
+      expect(validateCurp(curp)).toEqual({ curp, isValid: true });
+    });
+
+    it('removes tabs and line breaks', () => {
+      expect(validateCurp('MOTR\t930411\nHJCR MN03')).toEqual({
+        curp: 'MOTR930411HJCRMN03',
+        isValid: true,
+      });
+    });
+  });
+
+  describe('birth date boundaries', () => {
+    it.each([
+      ['month 00', 'MOTR930011HJCRMN07'],
+      ['day 00', 'MOTR930400HJCRMN02'],
+      ['day 32', 'MOTR930132HJCRMN07'],
+      ['February 29th of a non-leap year in the 1900s (1997)', 'MOTR970229HJCRMN01'],
+    ])('returns INVALID_DATE for %s', (_, curp) => {
+      expect(validateCurp(curp)).toEqual(invalid('INVALID_DATE'));
+    });
+
+    it.each([
+      ['January 1st, 1900', 'MOTR000101HJCRMN01'],
+      ['December 31st, 1999', 'MOTR991231HJCRMN05'],
+      ['February 29th of a leap year in the 1900s (1996)', 'MOTR960229HJCRMN04'],
+    ])('returns valid for %s', (_, curp) => {
+      expect(validateCurp(curp)).toEqual({ curp, isValid: true });
+    });
+
+    describe('compared with the current date', () => {
+      beforeEach(() => {
+        jest.useFakeTimers({ now: new Date('2026-06-15T12:00:00Z') });
+      });
+
+      afterEach(() => {
+        jest.useRealTimers();
+      });
+
+      it('accepts someone born today', () => {
+        const curp = 'MOTR260615HJCRMNA4';
+        expect(validateCurp(curp)).toEqual({ curp, isValid: true });
+      });
+
+      it('rejects a birth date of tomorrow', () => {
+        expect(validateCurp('MOTR260616HJCRMNA5')).toEqual(invalid('INVALID_DATE'));
+      });
+    });
+  });
+
+  describe('states', () => {
+    it.each(validStates)('accepts state "%s"', (state) => {
+      const curp = withCheckDigit(`MOTR930411H${state}RMN0`);
+      expect(validateCurp(curp)).toEqual({ curp, isValid: true });
+    });
+  });
+
+  describe('forbidden words', () => {
+    it.each(forbiddenWords)('rejects "%s"', (word) => {
+      const curp = withCheckDigit(`${word}930411HJCRMN0`);
+      expect(validateCurp(curp)).toEqual(invalid('FORBIDDEN_WORD'));
+    });
+  });
+
+  describe('options', () => {
+    it.each([
+      ['null', null],
+      ['undefined', undefined],
+      ['an empty object', {}],
+    ])('works when options is %s', (_, options) => {
+      expect(validateCurp('FETO930411HJCRMN01', options)).toEqual(invalid('FORBIDDEN_WORD'));
+      expect(validateCurp('MOTR930411HJCRMN03', options)).toEqual({
+        curp: 'MOTR930411HJCRMN03',
+        isValid: true,
+      });
+    });
+  });
+
+  describe('multiple errors', () => {
+    it('reports date, state and check digit errors together, in order', () => {
+      expect(validateCurp('MOTR931311HXXRMN09')).toEqual(
+        invalid('INVALID_DATE', 'INVALID_STATE', 'INVALID_CHECK_DIGIT'),
+      );
+    });
+
+    it('reports a forbidden word together with other errors', () => {
+      expect(validateCurp('FETO930411HXXRMN04')).toEqual(
+        invalid('INVALID_STATE', 'FORBIDDEN_WORD'),
+      );
+    });
+
+    it('returns a new errors array on every call', () => {
+      const first = validateCurp('XYZ');
+      first.errors.push('CHANGED');
+      expect(validateCurp('XYZ')).toEqual(invalid('INVALID_FORMAT'));
     });
   });
 });

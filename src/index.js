@@ -83,7 +83,7 @@ const getInvalidResponse = (errors) => ({
 
 module.exports = (input, options) => {
   const curp = parseInput(input);
-  const errors = validate(curp, options);
+  const errors = validate(curp, options || {});
   const isValid = errors.length === 0;
 
   return isValid ? getValidResponse(curp) : getInvalidResponse(errors);

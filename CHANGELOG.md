@@ -13,6 +13,7 @@ All notable changes to this project will be documented in this file.
 - Accented letters, emoji and other non-ASCII characters were silently removed, making some invalid inputs valid. Only whitespace and ASCII symbols are removed now.
 - Non-string inputs (arrays, objects, numbers) are reported as `INVALID_FORMAT` instead of being converted to strings.
 - `FORBIDDEN_WORD` is no longer reported when the format is invalid.
+- Passing `null` as `options` threw a `TypeError`.
 - The browser build in `dist/` now includes the `allowForbiddenWords` option.
 - CI runs on a Node.js version supported by Yarn 4.
 

@@ -1,5 +1,5 @@
 // Checks that the browser build (dist/index.js) is up to date with the source.
-// If this fails, run `yarn build`.
+// If this fails, run `pnpm build`.
 const validateCurpFromSource = require('../index');
 const validateCurpFromDist = require('../../dist/index');
 

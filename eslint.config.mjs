@@ -4,7 +4,7 @@ import globals from 'globals';
 
 export default [
   {
-    ignores: ['dist/**', '.yarn/**'],
+    ignores: ['dist/**'],
   },
   js.configs.recommended,
   {

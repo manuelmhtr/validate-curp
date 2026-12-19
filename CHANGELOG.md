@@ -15,10 +15,11 @@ All notable changes to this project will be documented in this file.
 - `FORBIDDEN_WORD` is no longer reported when the format is invalid.
 - Passing `null` as `options` threw a `TypeError`.
 - The browser build in `dist/` now includes the `allowForbiddenWords` option.
-- CI runs on a Node.js version supported by Yarn 4.
+- CI was broken: it ran on Node.js 16 with a package manager setup that no longer worked.
 
 ### Changed
 - The npm package now only includes `dist/` and the type declarations.
+- Development now uses pnpm instead of Yarn.
 - Updated development dependencies: Rollup 5 (with `@rollup/plugin-terser` replacing the deprecated `rollup-plugin-terser`), Jest 30, Babel 7.29 and ESLint 10. Linting now uses ESLint's recommended rules instead of the Airbnb config, which does not support recent ESLint versions.
 
 ## [1.0.0] - 2022-07-24

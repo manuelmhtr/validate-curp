@@ -33,11 +33,11 @@ validateCurp('MOTR930230HJCRMN04');
 npm install validate-curp
 ```
 
-Or with Yarn or pnpm:
+Or with pnpm or Yarn:
 
 ```shell
-yarn add validate-curp
 pnpm add validate-curp
+yarn add validate-curp
 ```
 
 ### Browser
@@ -159,10 +159,10 @@ This library checks that a CURP **is well formed and internally consistent**. It
 ## Development
 
 ```shell
-yarn install
-yarn test    # run the tests
-yarn lint    # run ESLint
-yarn build   # build dist/index.js for the browser
+pnpm install
+pnpm test    # run the tests
+pnpm lint    # run ESLint
+pnpm build   # build dist/index.js for the browser
 ```
 
 ## Used by

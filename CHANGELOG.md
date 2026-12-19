@@ -18,6 +18,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 - The npm package now only includes `dist/` and the type declarations.
+- Updated development dependencies: Rollup 5 (with `@rollup/plugin-terser` replacing the deprecated `rollup-plugin-terser`), Jest 30, Babel 7.29 and ESLint 10. Linting now uses ESLint's recommended rules instead of the Airbnb config, which does not support recent ESLint versions.
 
 ## [1.0.0] - 2022-07-24
 ### Added

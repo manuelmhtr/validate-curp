@@ -21,6 +21,39 @@ describe('.validateCurp', () => {
     });
   });
 
+  describe('option allowForbiddenWords', () => {
+    it('returns valid for a CURP with a forbidden word when enabled', () => {
+      const curp = 'FETO930411HJCRMN01';
+      const response = validateCurp(curp, { allowForbiddenWords: true });
+      expect(response).toEqual({
+        curp,
+        isValid: true,
+      });
+    });
+
+    it('still reports other errors when enabled', () => {
+      const curp = 'FETO931311HJCRMN06';
+      const response = validateCurp(curp, { allowForbiddenWords: true });
+      expect(response).toEqual({
+        curp: null,
+        isValid: false,
+        errors: ['INVALID_DATE', 'INVALID_CHECK_DIGIT'],
+      });
+    });
+
+    it('reports FORBIDDEN_WORD by default and when disabled', () => {
+      const curp = 'FETO930411HJCRMN01';
+      const expected = {
+        curp: null,
+        isValid: false,
+        errors: ['FORBIDDEN_WORD'],
+      };
+      expect(validateCurp(curp)).toEqual(expected);
+      expect(validateCurp(curp, {})).toEqual(expected);
+      expect(validateCurp(curp, { allowForbiddenWords: false })).toEqual(expected);
+    });
+  });
+
   describe('support for special cases', () => {
     it('return valid for "foreign" state (NE)', () => {
       const curp = 'MOTR930411HNERMN03';

@@ -74,7 +74,73 @@ describe('.validateCurp', () => {
     });
   });
 
+  describe('birth date validation', () => {
+    const invalidDateResponse = {
+      curp: null,
+      isValid: false,
+      errors: ['INVALID_DATE'],
+    };
+
+    it.each([
+      ['February 30th', 'MOTR930230HJCRMN04'],
+      ['February 31st', 'MOTR930231HJCRMN05'],
+      ['April 31st', 'MOTR930431HJCRMN03'],
+      ['February 29th of a non-leap year (2001)', 'MOTR010229HJCRMNA5'],
+      ['February 29th of 1900 (digit in position 17 means 19xx)', 'MOTR000229HJCRMN08'],
+      ['a date in the future (letter in position 17 means 20xx)', 'MOTR991231HJCRMNA5'],
+    ])('returns INVALID_DATE for %s', (_, curp) => {
+      expect(validateCurp(curp)).toEqual(invalidDateResponse);
+    });
+
+    it.each([
+      ['February 29th of 2000 (letter in position 17)', 'MOTR000229HJCRMNA8'],
+      ['a 2000s birth date', 'MOTR050715HJCRMNA4'],
+    ])('returns valid for %s', (_, curp) => {
+      expect(validateCurp(curp)).toEqual({ curp, isValid: true });
+    });
+  });
+
+  describe('input normalization', () => {
+    it('removes whitespace and ASCII punctuation', () => {
+      const response = validateCurp('MOTR.930411 HJCR_MN03\n');
+      expect(response).toEqual({ curp: 'MOTR930411HJCRMN03', isValid: true });
+    });
+
+    it.each([
+      ['accented letters', 'MOTR930411HJCRMN0É3'],
+      ['emoji', 'MOTR930411HJCRMN03🙂'],
+    ])('does not silently drop %s', (_, curp) => {
+      expect(validateCurp(curp)).toEqual({
+        curp: null,
+        isValid: false,
+        errors: ['INVALID_FORMAT'],
+      });
+    });
+
+    it.each([
+      ['an array', ['MOTR930411HJCRMN03']],
+      ['an array of parts', ['MOTR930411', 'HJCRMN03']],
+      ['undefined', undefined],
+      ['a number', 930411],
+      ['an object', { toString: () => 'MOTR930411HJCRMN03' }],
+    ])('returns INVALID_FORMAT when input is %s', (_, input) => {
+      expect(validateCurp(input)).toEqual({
+        curp: null,
+        isValid: false,
+        errors: ['INVALID_FORMAT'],
+      });
+    });
+  });
+
   describe('when CURP is not valid', () => {
+    it('does not report FORBIDDEN_WORD when the format is invalid', () => {
+      expect(validateCurp('CACA')).toEqual({
+        curp: null,
+        isValid: false,
+        errors: ['INVALID_FORMAT'],
+      });
+    });
+
     it('should return false when CURP has Ñ', () => {
       const curp = 'MOTR930411HJCRMÑ03';
       const response = validateCurp(curp);

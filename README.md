@@ -32,7 +32,7 @@ Add the script to your project:
 <script src="https://cdn.jsdelivr.net/gh/manuelmhtr/validate-curp@latest/dist/index.js" type="text/javascript"></script>
 
 <!-- Or specify a version -->
-<script src="https://cdn.jsdelivr.net/gh/manuelmhtr/validate-curp@v1.0.0/dist/index.js" type="text/javascript"></script>
+<script src="https://cdn.jsdelivr.net/gh/manuelmhtr/validate-curp@v1.1.0/dist/index.js" type="text/javascript"></script>
 
 <!-- This will export a global function "validateCurp": -->
 <script type="text/javascript">
@@ -57,7 +57,7 @@ Checks whether a string is a valid CURP and returns validation details.
 
 | Parameter | Type | Description |
 | --------- | ---- | ----------- |
-|`curp`|String|The CURP to be validated.|
+|`curp`|String|The CURP to be validated. Any value that is not a string is reported as `INVALID_FORMAT`.|
 |`options`|Object| Settings (Optional).|
 
 **Options**
@@ -73,16 +73,16 @@ It returns a plain object with the values:
 | Parameter | Type | Description |
 | --------- | ---- | ----------- |
 |`isValid`|Boolean|Indicates if the string is a valid CURP.|
-|`curp`|String|The formatted CURP (uppercase, with no white spaces or symbols). Returns `null` when input is an invalid CURP.|
+|`curp`|String|The formatted CURP (uppercase, with whitespace and ASCII symbols such as `-`, `.` or `/` removed). Other characters, like accented letters, are not removed and make the CURP invalid. Returns `null` when input is an invalid CURP.|
 |`errors`|Array[String]|In case the CURP is invalid, the reasons why the CURP is invalid will be listed here.|
 
-Possible `errors` values and they description are:
+Possible `errors` values and their descriptions are:
 
 | Error | Descripción |
 | ----- | ----------- |
 |`INVALID_FORMAT`|The format is invalid, that means, the string does not meet with the required length or expected structure. Eg: `XYZ` because clearly is not an CURP. |
-|`INVALID_DATE`|The string may have the correct format, but digits generate an invalid date. Eg: `MOTR935511HJCRMN03` because it refers to month `55`.|
-|`INVALID_STATE`|The string may have the correct format, but letters for state don't match with a valid one. Eg: `MOTR9390411HXXRMN03` because it refers to state `XX`, which does not exist. See the valid states list [here](/src/validStates.js).|
+|`INVALID_DATE`|The string may have the correct format, but digits generate an invalid or future date. Eg: `MOTR935511HJCRMN03` because it refers to month `55`, or `MOTR930230HJCRMN04` because February 30th does not exist. The century is taken from the 17th character: a digit means 19xx and a letter means 20xx.|
+|`INVALID_STATE`|The string may have the correct format, but letters for state don't match with a valid one. Eg: `MOTR930411HXXRMN06` because it refers to state `XX`, which does not exist. See the valid states list [here](/src/validStates.js).|
 |`INVALID_CHECK_DIGIT`|The string has a valid format, but the last character (check digit) is invalid. Eg: `MOTR930411HJCRMN09` ends with `9` but it is expected to end with `3`.|
 |`FORBIDDEN_WORD`|The string contains one of the inconvenient words that cannot be included in a CURP. Eg: `FETO930411HJCRMN03` the initials make the word `FETO` (fetus, LOL). Find the full list of words in [this document](http://www.ordenjuridico.gob.mx/Federal/PE/APF/APC/SEGOB/Instructivos/InstructivoNormativo.pdf).|
 
@@ -105,8 +105,8 @@ Prints:
 
 */
 
-const response = validateCurp('This is not a CURP');
-console.log(response);
+const invalidResponse = validateCurp('This is not a CURP');
+console.log(invalidResponse);
 
 /*
 Prints:

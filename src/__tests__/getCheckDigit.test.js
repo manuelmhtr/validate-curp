@@ -1,6 +1,6 @@
 const getCheckDigit = require('../getCheckDigit');
 
-describe('.getVerificationDigit', () => {
+describe('.getCheckDigit', () => {
   const testCases = {
     SABC560626MDFLRN01: '1',
     MOTR930411HJCRMN03: '3',
@@ -10,7 +10,7 @@ describe('.getVerificationDigit', () => {
   Object.keys(testCases).forEach((curp) => {
     const digit = testCases[curp];
 
-    it(`returns "${digit}" as verification digit for CURP "${curp}"`, () => {
+    it(`returns "${digit}" as check digit for CURP "${curp}"`, () => {
       expect(getCheckDigit(curp)).toEqual(digit);
     });
   });

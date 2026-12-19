@@ -17,7 +17,7 @@ module.exports = [
   'MN', // MICHOACÁN
   'MS', // MORELOS
   'NT', // NAYARIT
-  'NL', // NUEVO LE”N
+  'NL', // NUEVO LEÓN
   'OC', // OAXACA
   'PL', // PUEBLA
   'QT', // QUERÉTARO

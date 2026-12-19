@@ -1,7 +1,7 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [1.2.0] - 2026-12-19
 ### Added
 - An [online demo](https://manuelmhtr.github.io/validate-curp/) in `docs/` to validate CURPs and try the options in the browser. `pnpm build` also writes the copy of the library it uses (`docs/validate-curp.js`). The npm package is unchanged.
 

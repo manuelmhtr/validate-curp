@@ -1,6 +1,6 @@
 {
   "name": "validate-curp",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "A simple library to validate Mexican CURPs (Personal ID)",
   "main": "dist/index.js",
   "types": "src/index.d.ts",
